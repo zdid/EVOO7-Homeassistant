@@ -1,165 +1,549 @@
-# EVOO7 Home Assistant Connector
+# EVOO7-Homeassistant Connector
 
-Ce projet est un connecteur entre l'application EVOO7 et Home Assistant, permettant d'intégrer les données de domotique EVOO7 dans un système Home Assistant via MQTT.
+A TypeScript-based connector that bridges between EVOO7 home automation system and Home Assistant via MQTT.
 
-## Structure du projet
+## 📚 Table of Contents
+
+- [Architecture Overview](#-architecture-overview)
+- [Configuration Guide](#-configuration-guide)
+- [Installation & Setup](#-installation--setup)
+- [Data Types & Discovery](#-data-types--discovery)
+- [Usage & Examples](#-usage--examples)
+- [Development Guide](#-development-guide)
+- [API Reference](#-api-reference)
+
+## 🏗️ Architecture Overview
+
+### System Architecture
 
 ```
-homeassistant/
-├── src/                  # Code source TypeScript
-│   ├── config.ts         # Gestion de la configuration
-│   ├── dataManager.ts    # Gestion des données et filtrage
-│   ├── evoo7Connector.ts # Connexion à EVOO7 via Socket.IO
-│   ├── mqttManager.ts    # Connexion à MQTT et gestion des messages
-│   └── starter.ts        # Point d'entrée principal
-├── dist/                 # Code compilé (généré automatiquement)
-├── package.json          # Configuration npm
-├── tsconfig.json         # Configuration TypeScript
-├── .env.example          # Exemple de fichier d'environnement
-└── README.md             # Documentation
+┌───────────────────────────────────────────────────────────────────────────────┐
+│                                                                               │
+│                        EVOO7-Homeassistant Connector                          │
+│                                                                               │
+├─────────────────┬─────────────────────────────┬─────────────────────────────┤
+│                 │                             │                             │
+│   EVOO7 System  │   EVOO7-Homeassistant       │   Home Assistant            │
+│   (Socket.IO)   │   Connector (TypeScript)    │   (MQTT)                    │
+│                 │                             │                             │
+└─────────────────┴─────────────────────────────┴─────────────────────────────┘
+                          │                             │
+                          │                             │
+                          ▼                             ▼
+            ┌─────────────────────────────┐
+            │                             │
+            │        Data Configuration    │
+            │        (evoo7_datas.json)    │
+            │                             │
+            └─────────────────────────────┘
 ```
 
-## Fonctionnalités
+### Core Components
 
-1. **Connexion bidirectionnelle** :
-   - Socket.IO vers l'application maître EVOO7
-   - MQTT vers Home Assistant
+#### 1. **Evoo7Connector**
+- Manages connection to EVOO7 system via Socket.IO
+- Handles authentication and data reception
+- Processes incoming data and forwards to MQTT manager
 
-2. **Filtrage intelligent** :
-   - Seules les données avec `consultation: true` ou `update: true` sont transmises
-   - Gestion des messages de découverte Home Assistant
-   - Envoi de messages vides pour supprimer les entités obsolètes
+#### 2. **NewMqttManager**
+- Handles MQTT communication with Home Assistant
+- Generates and sends discovery messages
+- Manages data publication and command subscriptions
+- Supports both test mode (file-based) and production mode
 
-3. **Gestion des mises à jour** :
-   - Les données avec `update: true` peuvent être modifiées via MQTT
-   - Propagation des mises à jour vers EVOO7
+#### 3. **DataManager**
+- Manages data configuration from `evoo7_datas.json`
+- Provides filtering and validation capabilities
+- Handles data type-specific configurations
+- Supports noFilterMode for development/testing
 
-4. **Mode test** :
-   - Écriture des messages de découverte dans un fichier
-   - Pas d'envoi réel via MQTT
+#### 4. **Discovery System**
+- **DiscoveryFactory**: Creates appropriate discovery handlers
+- **Discovery Types**: BinarySensor, Enum, Number, Object, Select, Temperature, Text
+- **ThermostatDiscovery**: Special handling for thermostat devices
+- Dynamic discovery message generation based on configuration
 
-5. **Mode sans filtre** :
-   - Toutes les données sont traitées sans filtrage
-   - Utile pour le développement et le débogage
-   - Active l'envoi de messages de découverte pour toutes les données
+### Data Flow
 
-## Configuration
-
-### Fichier d'environnement
-
-Copier `.env.example` vers `.env` et adapter les valeurs :
-
-```env
-# Configuration Socket.IO (EVOO7)
-EVOO7_SOCKET_URL=http://localhost:80
-EVOO7_USER=domotique
-EVOO7_PASSWORD=
-
-# Configuration MQTT (Home Assistant)
-MQTT_BROKER=mqtt://192.168.1.1:1883
-MQTT_USER=
-MQTT_PASSWORD=
-MQTT_QOS=0
-
-# Configuration des données
-DATA_CONFIG_FILE=../evoo7_datas.json
-
-# Mode test
-TEST_MODE=false
+```
+1. EVOO7 System → Socket.IO → Evoo7Connector → DataManager → NewMqttManager → Home Assistant
+2. Home Assistant → MQTT → NewMqttManager → Evoo7Connector → EVOO7 System
 ```
 
-### Fichier de configuration des données
+## 📋 Configuration Guide
 
-Le fichier `evoo7_datas.json` (par défaut) doit contenir la configuration des données :
+### evoo7_datas.json Structure
+
+The `evoo7_datas.json` file contains the configuration for all data points. Each entry defines:
 
 ```json
 {
-  "consigne_normal": {
-    "consultation": true,
-    "update": true,
-    "type": "number",
-    "unit": "°C",
-    "min": 5,
-    "max": 30,
-    "step": 0.5
-  },
-  "temp_ext": {
-    "consultation": true,
-    "update": false,
-    "type": "temperature",
-    "unit": "°C",
-    "device_class": "temperature"
+  "data_name": {
+    "description": "Human-readable description",
+    "min": "minimum value",
+    "max": "maximum value",
+    "possible_values": {},
+    "topic_sensor": "evoo7/result/data_name",
+    "format_sensor": "{{ value }}",
+    "unit": "unit of measurement",
+    "consultation": true/false,
+    "update": true/false,
+    "topic_update": "evoo7/command/data_name",
+    "format_update": "{{ value }}",
+    "possible_update": true/false,
+    "ha_consultation_device_class": "device class",
+    "ha_update_device_class": "device class",
+    "ha_consultation_platform": "platform",
+    "ha_update_platform": "platform"
   }
 }
 ```
 
-## Installation et exécution
+### Configuration Options
 
-### Prérequis
+#### Main Configuration (config.json)
 
-- Node.js v16 ou supérieur
-- npm ou yarn
-- TypeScript
+```json
+{
+  "evoo7": {
+    "socketUrl": "http://localhost:80",
+    "user": "domotique",
+    "password": "",
+    "update_interval": 60000
+  },
+  "mqtt": {
+    "broker": "mqtt://192.168.1.1:1883",
+    "user": "",
+    "password": "",
+    "qos": 0
+  },
+  "testMode": false,
+  "noFilterMode": true,
+  "debug": true,
+  "homeassistant": {
+    "discovery_prefix": "homeassistant",
+    "device_info": {
+      "identifiers": ["evoo7_domotique"],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System",
+      "sw_version": "1.0.0"
+    }
+  },
+  "logging": {
+    "level": "info",
+    "file": "evoo7_connector.log",
+    "max_size": "10m",
+    "max_files": 5
+  },
+  "advanced": {
+    "auto_reconnect": true,
+    "reconnect_delay": 5000,
+    "message_timeout": 30000,
+    "validation_strict": true
+  },
+  "dataConfigFile": "evoo7_datas.json"
+}
+```
+
+### Filtering Modes
+
+#### noFilterMode
+- When `true`: All data points are processed regardless of configuration
+- When `false`: Only data points marked with `consultation: true` are processed
+- Useful for development and testing
+
+#### testMode
+- When `true`: No actual MQTT connection is made
+- Discovery messages are written to `discovery_messages.json`
+- Useful for testing configuration without affecting Home Assistant
+
+## 🛠️ Installation & Setup
+
+### Prerequisites
+
+- Node.js 14+ (recommended: Node.js 16+)
+- npm or yarn
+- MQTT broker (Mosquitto, etc.)
+- EVOO7 system accessible via Socket.IO
 
 ### Installation
 
 ```bash
-cd homeassistant
+# Clone the repository
+git clone https://github.com/your-repo/EVOO7-Homeassistant.git
+cd EVOO7-Homeassistant
+
+# Install dependencies
 npm install
-```
 
-### Compilation
-
-```bash
+# Build the project
 npm run build
 ```
 
-### Exécution
+### Configuration Setup
+
+1. **Copy configuration files**:
+```bash
+cp config.json.example config.json
+cp evoo7_datas.json.example evoo7_datas.json
+```
+
+2. **Edit configuration**:
+- Update `config.json` with your EVOO7 and MQTT credentials
+- Configure `evoo7_datas.json` with your specific data points
+
+3. **Environment variables** (optional):
+```bash
+export EVOO7_SOCKET_URL=http://your-evoo7-server:80
+export MQTT_BROKER=mqtt://your-mqtt-broker:1883
+```
+
+### Running the Connector
 
 ```bash
-# Mode normal
+# Start in production mode
 npm start
 
-# Mode test (écrit les messages dans un fichier)
+# Start in test mode (no MQTT connection)
 npm run test
 
-# Mode sans filtre (toutes les données sont traitées)
-npm start -- --nofilter
-
-# Avec un fichier de configuration personnalisé
-node dist/starter.js --config /chemin/vers/mon_config.json
-
-# Mode sans filtre avec fichier de configuration personnalisé
-node dist/starter.js --config /chemin/vers/mon_config.json --nofilter
+# Start with debug logging
+DEBUG=true npm start
 ```
 
-## Architecture
+## 📊 Data Types & Discovery
 
+### Supported Data Types
+
+The system supports multiple data types, each with specific discovery handling:
+
+#### 1. **Binary Sensor**
+- For on/off or binary states
+- Configuration: `ha_consultation_device_class: "binary_sensor"`
+- Example: Presence detection, door sensors
+
+#### 2. **Enum**
+- For predefined value sets
+- Configuration: `ha_consultation_device_class: "enum"`
+- Requires `possible_values` array
+- Example: Mode selection, status indicators
+
+#### 3. **Number**
+- For numeric values
+- Configuration: `ha_consultation_device_class: "number"`
+- Supports `min`, `max`, `step` parameters
+- Example: Temperature readings, sensor values
+
+#### 4. **Object**
+- For complex JSON objects
+- Configuration: `ha_consultation_device_class: "object"`
+- Supports child data extraction
+- Example: Multi-sensor data, complex states
+
+#### 5. **Select**
+- For selectable options
+- Configuration: `ha_consultation_device_class: "select"`
+- Requires `possible_values` array
+- Example: Mode selection, configuration options
+
+#### 6. **Temperature**
+- For temperature values
+- Configuration: `ha_consultation_device_class: "temperature"`
+- Supports `min`, `max`, `step` parameters
+- Example: Room temperature, outdoor temperature
+
+#### 7. **Text**
+- For text/string values
+- Configuration: `ha_consultation_device_class: "text"`
+- Example: Status messages, descriptions
+
+### Discovery Message Generation
+
+The system automatically generates Home Assistant discovery messages based on the configuration:
+
+1. **Consultation-only**: Creates sensor entities for read-only data
+2. **Update-capable**: Creates entities with command topics for writable data
+3. **Thermostat-specific**: Creates climate entities for thermostat control
+
+### Thermostat Discovery
+
+Special handling for thermostat devices:
+
+```json
+{
+  "_metadata": {
+    "thermostats": {
+      "thermostat_name": {
+        "mode": "mode_data_name",
+        "current_temperature": "current_temp_data_name",
+        "temperature": "target_temp_data_name",
+        "temperature_command": "temp_command_data_name"
+      }
+    }
+  }
+}
 ```
-┌─────────────┐    Socket.IO    ┌─────────────────┐    MQTT    ┌─────────────┐
-│  EVOO7      │ ─────────────▶ │ EVOO7 Connector │ ──────────▶ │ Home Assistant │
-│  (Maître)   │ ◀───────────── │ (Ce projet)     │ ◀────────── │               │
-└─────────────┘    Mises à jour  └─────────────────┘  Commandes  └─────────────┘
-```
 
-## Développement
+## 🚀 Usage & Examples
 
-### Lancement en mode développement
+### Basic Usage
 
 ```bash
-npm run dev
+# Start the connector
+npm start
+
+# Monitor logs
+tail -f evoo7_connector.log
 ```
 
-### Structure des messages MQTT
+### Common Scenarios
 
-- **Données** : `evoo7/{dataName}/state` - Valeurs des données
-- **Commandes** : `evoo7/{dataName}/set` - Mises à jour des données
-- **Découverte** : Messages de découverte Home Assistant envoyés au démarrage
+#### 1. Adding a New Data Point
 
-### Gestion des erreurs
+1. Add to `evoo7_datas.json`:
+```json
+"new_sensor": {
+  "description": "New Temperature Sensor",
+  "min": "0",
+  "max": "50",
+  "topic_sensor": "evoo7/result/new_sensor",
+  "format_sensor": "{{ value }}",
+  "unit": "°C",
+  "consultation": true,
+  "update": false,
+  "ha_consultation_device_class": "temperature"
+}
+```
 
-Le connecteur gère les erreurs de connexion et tente de se reconnecter automatiquement.
+2. Restart the connector
 
-## Licence
+#### 2. Creating a Writable Data Point
 
-Ce projet est sous licence MIT.
+```json
+"target_temperature": {
+  "description": "Target Temperature",
+  "min": "10",
+  "max": "30",
+  "topic_sensor": "evoo7/result/target_temperature",
+  "format_sensor": "{{ value }}",
+  "topic_update": "evoo7/command/target_temperature",
+  "format_update": "{{ value }}",
+  "unit": "°C",
+  "consultation": true,
+  "update": true,
+  "possible_update": true,
+  "ha_consultation_device_class": "temperature",
+  "ha_update_device_class": "temperature",
+  "ha_update_platform": "number"
+}
+```
+
+### Troubleshooting
+
+#### Common Issues
+
+1. **Connection Problems**:
+   - Verify EVOO7 server is accessible
+   - Check MQTT broker credentials
+   - Verify network connectivity
+
+2. **Discovery Messages Not Appearing**:
+   - Check `testMode` setting
+   - Verify MQTT broker connection
+   - Check Home Assistant logs for errors
+
+3. **Data Not Updating**:
+   - Verify data point configuration
+   - Check `consultation` and `update` flags
+   - Review topic names and formats
+
+#### Debugging
+
+```bash
+# Enable debug mode
+npm config set debug true
+npm start
+
+# Check detailed logs
+tail -f evoo7_connector.log | grep DEBUG
+```
+
+## 👨‍💻 Development Guide
+
+### Extending the System
+
+#### Adding New Data Types
+
+1. Create a new discovery class in `src/discoveryTypes/`
+2. Implement the `Discovery` interface
+3. Add to `DiscoveryFactory.typeMap`
+
+```typescript
+// Example: New Custom Discovery Type
+import { Discovery, DiscoveryResult, DiscoveryFilterResult } from '../discovery';
+import { DataManager } from '../dataManager';
+
+export class CustomDiscovery extends Discovery {
+    public getDiscoveries(): DiscoveryResult {
+        const filterResult = this.applyFilter();
+        // Implement discovery logic
+        return super.getDiscoveries();
+    }
+}
+```
+
+#### Custom Discovery Handlers
+
+Override the `getDiscoveries()` method to implement custom behavior:
+
+```typescript
+public getDiscoveries(): DiscoveryResult {
+    const filterResult = this.applyFilter();
+    const { consultationTopic, updateTopic } = this.getDiscoveryTopics();
+    
+    // Custom logic based on filterResult
+    switch (filterResult) {
+        case DiscoveryFilterResult.UPDATE:
+            // Create custom discovery message
+            const customConfig = {
+                ...this.createBaseConfig(),
+                device_class: 'custom',
+                // Custom properties
+            };
+            this.addResult(updateTopic, customConfig);
+            break;
+        // Handle other cases
+    }
+    
+    return super.getDiscoveries();
+}
+```
+
+### Testing Strategies
+
+#### Unit Testing
+
+```typescript
+// Test data validation
+const dataManager = new DataManager('test_config.json');
+const isValid = dataManager.validateValue('temperature', 25);
+```
+
+#### Integration Testing
+
+```bash
+# Run in test mode
+npm run test
+
+# Verify discovery_messages.json
+cat discovery_messages.json | jq .
+```
+
+## 📖 API Reference
+
+### Public Interfaces
+
+#### Evoo7Connector
+
+```typescript
+class Evoo7Connector {
+    constructor(dataManager: DataManager, mqttManager: NewMqttManager, logger: Logger);
+    
+    connect(socketUrl: string, user: string, password: string): void;
+    disconnect(): void;
+    updateData(name: string, value: any): void;
+    isConnectedToEvoo7(): boolean;
+}
+```
+
+#### NewMqttManager
+
+```typescript
+class NewMqttManager {
+    constructor(dataManager: DataManager, config: MqttConfig, testMode: boolean, debug?: boolean, logger?: Logger);
+    
+    connect(): void;
+    disconnect(): void;
+    publishData(dataName: string, value: any): void;
+    sendDiscoveryMessages(): void;
+    onUpdateRequest(callback: (dataName: string, value: any) => void): void;
+    isConnected(): boolean;
+}
+```
+
+#### DataManager
+
+```typescript
+class DataManager {
+    constructor(configFile: string, noFilterMode: boolean = false);
+    
+    isDataFiltered(dataName: string): boolean;
+    canUpdate(dataName: string): boolean;
+    shouldSendDiscovery(dataName: string): boolean;
+    validateValue(dataName: string, value: any): boolean;
+    getDataConfig(): DataConfig;
+    getDataProperties(dataName: string): any;
+    // ... many more methods
+}
+```
+
+### Discovery Classes
+
+#### Base Discovery Class
+
+```typescript
+abstract class Discovery {
+    protected applyFilter(): DiscoveryFilterResult;
+    protected createBaseConfig(): any;
+    protected getDiscoveryTopics(): { consultationTopic: string; updateTopic: string };
+    public getDiscoveries(): DiscoveryResult;
+}
+```
+
+#### DiscoveryFilterResult Enum
+
+```typescript
+enum DiscoveryFilterResult {
+    NONE2 = 'none2',      // consultation: false, update: false
+    NONE = 'none',        // consultation: false
+    CONSULTATION_ONLY = 'consultation_only', // consultation: true, update: false
+    UPDATE = 'update'     // consultation: true, update: true
+}
+```
+
+### Error Handling
+
+The system provides comprehensive error handling and logging:
+
+```typescript
+// Logger usage
+logger.info('Information message');
+logger.debug('Debug message');
+logger.warn('Warning message');
+logger.error('Error message', errorObject);
+
+// Error topics
+// When validation fails, error messages are published to:
+// evoo7/{dataName}/error
+```
+
+## 📝 License
+
+This project is licensed under the MIT License.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these guidelines:
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to your branch
+5. Create a pull request
+
+## 📧 Contact
+
+For questions or support, please contact:
+- Email: support@evoo7-homeassistant.com
+- GitHub Issues: https://github.com/your-repo/EVOO7-Homeassistant/issues
