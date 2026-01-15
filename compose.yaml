@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  evoo7-connector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: evoo7-connector
+    restart: unless-stopped
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    environment:
+      - TZ=Europe/Paris

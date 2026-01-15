@@ -1,0 +1,217 @@
+{
+  "homeassistant/sensor/evoo7_pente_loi_deau/config": "",
+  "homeassistant/number/evoo7_pente_loi_deau/config": "",
+  "homeassistant/sensor/evoo7_parrallele_loi_deau/config": "",
+  "homeassistant/number/evoo7_parrallele_loi_deau/config": "",
+  "homeassistant/sensor/evoo7_temp_coupure_pac_chaud/config": "",
+  "homeassistant/number/evoo7_temp_coupure_pac_chaud/config": "",
+  "homeassistant/sensor/evoo7_temp_coupure_pac_froid/config": "",
+  "homeassistant/number/evoo7_temp_coupure_pac_froid/config": "",
+  "homeassistant/sensor/evoo7_delta_temp_demar_pac/config": "",
+  "homeassistant/number/evoo7_delta_temp_demar_pac/config": "",
+  "homeassistant/sensor/evoo7_temp_autor_appoint/config": "",
+  "homeassistant/number/evoo7_temp_autor_appoint/config": "",
+  "homeassistant/sensor/evoo7_fact_corr_ambiance/config": "",
+  "homeassistant/number/evoo7_fact_corr_ambiance/config": "",
+  "homeassistant/sensor/evoo7_surchauffe_heures_creuses/config": "",
+  "homeassistant/number/evoo7_surchauffe_heures_creuses/config": "",
+  "homeassistant/sensor/evoo7_delta_tdeg_ambiante_coupure/config": "",
+  "homeassistant/number/evoo7_delta_tdeg_ambiante_coupure/config": "",
+  "homeassistant/sensor/evoo7_delta_tdeg_ambiante_reprise/config": "",
+  "homeassistant/number/evoo7_delta_tdeg_ambiante_reprise/config": "",
+  "homeassistant/number/evoo7_decalage_tdeg_ambiante/config": {
+    "name": "Décalage de la T°c ambiante.",
+    "unique_id": "evoo7_decalage_tdeg_ambiante",
+    "state_topic": "evoo7/result/decalage_tdeg_ambiante",
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    },
+    "device_class": "temperature",
+    "unit_of_measurement": "°C",
+    "command_topic": "evoo7/command/decalage_tdeg_ambiante",
+    "min": -10,
+    "max": 10,
+    "step": 0.1,
+    "value_template": "{{ value }}",
+    "command_template": "{{ value }}"
+  },
+  "homeassistant/sensor/evoo7_decalage_tdeg_ambiante/config": "",
+  "homeassistant/sensor/evoo7_activ_circuit_radi/config": "",
+  "homeassistant/select/evoo7_activ_circuit_radi/config": "",
+  "homeassistant/sensor/evoo7_temp_ext_activ_radi/config": "",
+  "homeassistant/number/evoo7_temp_ext_activ_radi/config": "",
+  "homeassistant/sensor/evoo7_temp_ext_coupure_radi/config": "",
+  "homeassistant/number/evoo7_temp_ext_coupure_radi/config": "",
+  "homeassistant/sensor/evoo7_temp_mini_eau_radi/config": "",
+  "homeassistant/number/evoo7_temp_mini_eau_radi/config": "",
+  "homeassistant/sensor/evoo7_gestion_pause/config": "",
+  "homeassistant/select/evoo7_gestion_pause/config": "",
+  "homeassistant/sensor/evoo7_type_pilotage_pac/config": "",
+  "homeassistant/select/evoo7_type_pilotage_pac/config": "",
+  "homeassistant/sensor/evoo7_temp_amb/config": {
+    "name": "Température ambiante",
+    "unique_id": "evoo7_temp_amb",
+    "state_topic": "evoo7/result/temp_amb",
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    },
+    "device_class": "temperature",
+    "unit_of_measurement": "°C",
+    "value_template": "{{ value }}"
+  },
+  "homeassistant/sensor/evoo7_temp_ext/config": {
+    "name": "Température extérieure",
+    "unique_id": "evoo7_temp_ext",
+    "state_topic": "evoo7/result/temp_ext",
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    },
+    "device_class": "temperature",
+    "unit_of_measurement": "°C",
+    "value_template": "{{ value }}"
+  },
+  "homeassistant/sensor/evoo7_etat_heures_creuses/config": "",
+  "homeassistant/select/evoo7_etat_heures_creuses/config": "",
+  "homeassistant/sensor/evoo7_etat_force_on/config": "",
+  "homeassistant/select/evoo7_etat_force_on/config": "",
+  "homeassistant/sensor/evoo7_etat_force_off/config": "",
+  "homeassistant/select/evoo7_etat_force_off/config": "",
+  "homeassistant/sensor/evoo7_etat_eco/config": "",
+  "homeassistant/select/evoo7_etat_eco/config": "",
+  "homeassistant/select/evoo7_etat_fonctionnement/config": {
+    "name": "Mode de fonctionnement",
+    "unique_id": "evoo7_etat_fonctionnement",
+    "state_topic": "evoo7/result/etat_fonctionnement",
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    },
+    "device_class": "enum",
+    "unit_of_measurement": "",
+    "command_topic": "evoo7/command/etat_fonctionnement",
+    "options": [
+      "Arrêt",
+      "Chauffage",
+      "Raffraichissement"
+    ],
+    "value_template": "\"{% set mapper = {\"0\":\"Arrêt\",\"1\":\"Chauffage\",\"2\":\"Raffraichissement\"} %}{{ mapper[value] if value in mapper else value }}\"",
+    "command_template": "\"{% set mapper = {\"Arrêt\":\"0\",\"Chauffage\":\"1\",\"Raffraichissement\":\"2\"} %}{{ mapper[value] if value in mapper else value }}\""
+  },
+  "homeassistant/sensor/evoo7_etat_fonctionnement/config": "",
+  "homeassistant/sensor/evoo7_etat_circulateur_radiateur/config": {
+    "name": "Circulateur radiateurs",
+    "unique_id": "evoo7_etat_circulateur_radiateur",
+    "state_topic": "evoo7/result/etat_circulateur_radiateur",
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    },
+    "device_class": "binary_sensor",
+    "payload_on": "ON",
+    "payload_off": "OFF",
+    "value_template": "\"{% set mapper = {\"0\":\"OFF\",\"1\":\"ON\"} %}{{ mapper[value] if value in mapper else value }}\""
+  },
+  "homeassistant/number/evoo7_consigne_normal/config": {
+    "name": "Consigne Mode Normal",
+    "unique_id": "evoo7_consigne_normal",
+    "state_topic": "evoo7/result/consigne_normal",
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    },
+    "device_class": "temperature",
+    "unit_of_measurement": "°C",
+    "command_topic": "evoo7/command/consigne_normal",
+    "min": 10,
+    "max": 30,
+    "step": 0.1,
+    "value_template": "{{ value }}",
+    "command_template": "{{ value }}"
+  },
+  "homeassistant/sensor/evoo7_consigne_normal/config": "",
+  "homeassistant/number/evoo7_consigne_eco/config": {
+    "name": "Consigne Mode Eco",
+    "unique_id": "evoo7_consigne_eco",
+    "state_topic": "evoo7/result/consigne_eco",
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    },
+    "device_class": "temperature",
+    "unit_of_measurement": "°C",
+    "command_topic": "evoo7/command/consigne_eco",
+    "min": 10,
+    "max": 30,
+    "step": 0.1,
+    "value_template": "{{ value }}",
+    "command_template": "{{ value }}"
+  },
+  "homeassistant/sensor/evoo7_consigne_eco/config": "",
+  "homeassistant/climate/evoo7_Pompe_a_chaleur_climate/config": {
+    "name": "EVOO7 Pompe à chaleur Thermostat",
+    "unique_id": "evoo7_Pompe_a_chaleur_climate",
+    "mode_state_topic": "evoo7/result/etat_fonctionnement",
+    "mode_state_template": "{% set m = {'0':'off', '1':'heat', '2':'cool'} %}{{ m[value] if value in m else 'off' }}",
+    "mode_command_topic": "evoo7/command/etat_fonctionnement",
+    "mode_command_template": "{% set m = {'off':'0', 'heat':'1', 'cool':'2'} %}{{ m[value] if value in m else '0' }}",
+    "current_temperature_topic": "evoo7/result/temp_amb",
+    "temperature_command_topic": "evoo7/result/consigne_normal",
+    "temperature_state_topic": "evoo7/result/consigne_normal",
+    "temperature_command_template": "{{ value }}",
+    "modes": [
+      "heat",
+      "cool",
+      "off"
+    ],
+    "min_temp": 10,
+    "max_temp": 30,
+    "temp_step": 0.5,
+    "availability_topic": "evoo7/status",
+    "device": {
+      "identifiers": [
+        "evoo7_domotique"
+      ],
+      "name": "EVOO7 Domotique",
+      "manufacturer": "EVOO7",
+      "model": "Domotic System"
+    }
+  }
+}

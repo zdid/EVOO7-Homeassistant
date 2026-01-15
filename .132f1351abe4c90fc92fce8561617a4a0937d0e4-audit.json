@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": false,
+        "amount": 5
+    },
+    "auditLog": ".132f1351abe4c90fc92fce8561617a4a0937d0e4-audit.json",
+    "files": [
+        {
+            "date": 1768491552464,
+            "name": "evoo7_connector.log.2026-01-15",
+            "hash": "21b2ac7c6c7783531d3af626343d014ab2cde318ff900b2ea4a01a08f5fff90a"
+        }
+    ],
+    "hashType": "sha256"
+}

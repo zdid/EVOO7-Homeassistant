@@ -1,0 +1,42 @@
+{
+  "mqtt": {
+    "broker": "mqtt://ha2.local:1883",
+    "user": "",
+    "password": "",
+    "qos": 1
+  },
+  "evoo7": {
+    "data_file": "evoo7_datas.json",
+    "update_interval": 60000,
+    "socketUrl" : "http://192.168.1.55:80",
+    "user": "domotique",
+    "password":"bd64a8fad0b4247bdd815b1b8c71f928"
+  },
+  "testMode": false,
+  "noFilterMode": false,
+  "debug": true,
+
+
+  "homeassistant": {
+    "discovery_prefix": "homeassistant",
+    "device_info": {
+      "identifiers": ["evoo7_dimotic"],
+      "name": "Pompe à chaleur",
+      "manufacturer": "EVOO7",
+      "model": "Dimotic System",
+      "sw_version": "1.0.0"
+    }
+  },
+  "logging": {
+    "level": "info",
+    "file": "evoo7_connector.log",
+    "max_size": "10m",
+    "max_files": 5
+  },
+  "advanced": {
+    "auto_reconnect": true,
+    "reconnect_delay": 5000,
+    "message_timeout": 30000,
+    "validation_strict": true
+  }
+}
