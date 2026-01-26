@@ -14,7 +14,7 @@
   },
   "testMode": false,
   "noFilterMode": false,
-  "debug": true,
+  "debug": false,
 
 
   "homeassistant": {

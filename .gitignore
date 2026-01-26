@@ -3,7 +3,8 @@ node_modules/
 
 # Build output
 /dist
-
+#configuration
+/config
 # Environment files
 .env
 .env.local

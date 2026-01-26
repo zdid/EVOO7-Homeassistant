@@ -6,9 +6,9 @@
     "auditLog": ".132f1351abe4c90fc92fce8561617a4a0937d0e4-audit.json",
     "files": [
         {
-            "date": 1768491552464,
-            "name": "evoo7_connector.log.2026-01-15",
-            "hash": "21b2ac7c6c7783531d3af626343d014ab2cde318ff900b2ea4a01a08f5fff90a"
+            "date": 1769418091510,
+            "name": "evoo7_connector.log.2026-01-26",
+            "hash": "60b03af06a8f7320d053a7f9cae8a056a275dfa3149dabbeacf660e18ed0a87e"
         }
     ],
     "hashType": "sha256"

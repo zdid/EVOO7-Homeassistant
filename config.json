@@ -1,6 +1,6 @@
 {
   "mqtt": {
-    "broker": "mqtt://ha2.local:1883",
+    "broker": "mqtt://adresse_broker:1883",
     "user": "",
     "password": "",
     "qos": 1
@@ -8,11 +8,14 @@
   "evoo7": {
     "data_file": "evoo7_datas.json",
     "update_interval": 60000,
-    "socketUrl" : "http://192.168.1.55:80"
+    "socketUrl" : "http://addresse_evoo7:80",
+    "user": "user_declare_dans_evoo7",
+    "password":"mot_de_passe_declaré_dans_evoo7_en_md5"
+
   },
-  "testMode": true,
-  "noFilterMode": true,
-  "debug": true,
+  "testMode": false,
+  "noFilterMode": false,
+  "debug": false,
 
 
   "homeassistant": {

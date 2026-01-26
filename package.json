@@ -1,13 +1,12 @@
 {
   "name": "evoo7-homeassistant-connector",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "EVOO7 to Home Assistant MQTT Bridge",
   "main": "dist/starter.js",
   "scripts": {
     "build": "tsc",
     "start": "node dist/starter.js",
-    "dev": "ts-node src/starter.ts",
-    "test": "ts-node src/starter.ts --test --nofilter"
+    "dev": "ts-node src/starter.ts"
   },
   "dependencies": {
     "dotenv": "^16.0.3",

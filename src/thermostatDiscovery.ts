@@ -20,13 +20,6 @@ export class ThermostatDiscovery {
     }
     
     public getDiscovery(): { message: ThermostatDiscoveryMessage, topic: string } {
-        const deviceInfo = {
-            identifiers: ['evoo7_domotique'],
-            name: 'EVOO7 Domotique',
-            manufacturer: 'EVOO7',
-            model: 'Domotic System'
-        };
-        
         const modeTopic = this.dataManager.getThermostatModeTopic(this.thermostatName);
         const currentTempTopic = this.dataManager.getThermostatCurrentTempTopic(this.thermostatName);
 
@@ -41,6 +34,18 @@ export class ThermostatDiscovery {
         const modeStateTemplate = this.dataManager.getThermostatModeStateTemplate(this.thermostatName);
         const modeCommandTemplate = this.dataManager.getThermostatModeCommandTemplate(this.thermostatName);
         const normalizedDataName = this.removeAccents(this.thermostatName).toLowerCase();
+        
+        // Récupérer la suggested_area depuis _metadata ou utiliser 'Evoo7' par défaut
+        const metadata = this.dataManager.getDataConfig()['_metadata'];
+        const suggestedArea = metadata?.suggested_area || 'Evoo7';
+        
+        const deviceInfo = {
+            identifiers: ['evoo7_domotique'],
+            name: 'EVOO7 Domotique',
+            manufacturer: 'EVOO7',
+            model: 'Domotic System',
+            suggested_area: suggestedArea
+        };
         
         const discoveryMessage: ThermostatDiscoveryMessage = {
             name: `EVOO7 ${this.thermostatName} Thermostat`,

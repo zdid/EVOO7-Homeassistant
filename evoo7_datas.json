@@ -990,7 +990,7 @@
     "special_fields": 3,
     "generation_date": "2024-02-20",
     "description": "EVOO7 Control data with variable replacement and special cases documentation",
-    "suggested_area": "EVOO7-PAC",
+    "suggested_area": "Pompe à chaleur",
     "last_updated": "2024-02-20T12:00:00.000Z",
     "ha_consultation_platform": "sensor"
   }

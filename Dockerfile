@@ -9,18 +9,23 @@ COPY package*.json ./
 COPY tsconfig.json ./
 
 # Installer les dépendances de production uniquement
-RUN npm install --production
+RUN npm install --production 
+RUN npm cache clean --force 
+RUN npm install -g typescript
 
 # Copier le code source
 COPY src/ ./src/
+COPY dist/ ./dist/
 COPY config.json ./
 COPY evoo7_datas.json ./
 
 # Compiler le TypeScript
-RUN npx tsc
+
+#RUN tsc
 
 # Créer le répertoire de logs
 RUN mkdir -p /app/logs
+RUN mkdir -p /app/config
 
 # Commande de démarrage
-CMD ["node", "dist/starter.js"]
+CMD ["node", "/app/dist/starter.js"]

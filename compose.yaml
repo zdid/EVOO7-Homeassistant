@@ -1,11 +1,14 @@
-version: '3.8'
-
 services:
-  evoo7-connector:
-    build:
-      context: .
+  evoo7-homeassistant:
+    image: zdid2/evoo7-homeassistant:${VERSION}
+    container_name: evoo7-homeassistant
+    build:  
+      context: "."
+      platforms:
+        - "linux/amd64"
+        - "linux/arm64" 
+        - "linux/armhf"
       dockerfile: Dockerfile
-    container_name: evoo7-connector
     restart: unless-stopped
     volumes:
       - ./config:/app/config
